@@ -1,0 +1,58 @@
+Creative Commons Attribution-ShareAlike 4.0 International License
+=================================================================
+
+The drainer destination registry — specifically the file
+`drainer_destinations.json` in this repository — is licensed under
+the Creative Commons Attribution-ShareAlike 4.0 International License
+(CC-BY-SA 4.0).
+
+Full license text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+You are free to:
+  - Share — copy and redistribute the registry in any medium or format
+  - Adapt — remix, transform, and build upon the registry for any
+    purpose, even commercially
+
+Under the following terms:
+  - Attribution — You must give appropriate credit, provide a link
+    to the license, and indicate if changes were made. You may do
+    so in any reasonable manner, but not in any way that suggests
+    the licensor endorses you or your use.
+  - ShareAlike — If you remix, transform, or build upon the
+    registry, you must distribute your contributions under the
+    same license as the original.
+
+No additional restrictions — You may not apply legal terms or
+technological measures that legally restrict others from doing
+anything the license permits.
+
+---
+
+Why CC-BY-SA for the registry (vs Apache 2.0 for the code):
+
+The drainer destination registry has network effects — its value grows
+as more independent observers contribute verified entries. CC-BY-SA
+ensures that any fork of the registry (including commercial integrations)
+must publish its additions back to the community, preventing private
+forks from fragmenting the shared signal.
+
+The code itself (wallet_audit_cli.py, future modules) is Apache 2.0
+because it's reusable infrastructure — a library should be permissively
+licensed so it can be embedded anywhere.
+
+---
+
+CONTRIBUTING NEW DRAINER ENTRIES:
+
+See CONTRIBUTING.md. Required evidence for any new entry:
+  1. At least one on-chain tx hash where this address received funds
+     within ≤3 blocks of the victim wallet's incoming tx (sweep_timing
+     signature)
+  2. At least one independent victim (the address is not just your own
+     test wallet) — multi-victim drainers are higher confidence
+  3. Optional: a Basescan / Etherscan link to a tagged scam address
+     for additional confirmation
+
+The default policy is to ACCEPT new entries on PR with valid evidence
+and let the community flag false positives via issue. We are NOT a
+gatekeeper — we are a signal-amplification mechanism.

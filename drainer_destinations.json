@@ -1,0 +1,33 @@
+{
+  "ras_anchor": "40668c787c463ca5",
+  "genesis_seal": "437EC394E97ACCE9",
+  "license": "CC-BY-SA-4.0",
+  "license_note": "Registry is licensed under CC-BY-SA 4.0. See LICENSE-REGISTRY. Code (wallet_audit_cli.py) is Apache-2.0.",
+  "schema_version": "1.0",
+  "updated_at": "2026-05-22T00:00:00Z",
+  "count": 2,
+  "destinations": [
+    {
+      "address": "0xf111122404b8c2fc01dff89c65d3104fbb608008",
+      "chain": "base-mainnet",
+      "first_observed_block": 46314991,
+      "first_observed_at": "2026-05-21T00:00:00Z",
+      "victim_count_known": 1,
+      "evidence_tx_hashes": [
+        "0xfd1de6b44d72"
+      ],
+      "notes": "Auto-swept 12 USDC from a freshly funded hot wallet 1 block (~2s) after the victim's inbound tx. Classic sweeper signature."
+    },
+    {
+      "address": "0xf111aa7a825029f4785117449e558ca3da148008",
+      "chain": "base-mainnet",
+      "first_observed_block": 46315112,
+      "first_observed_at": "2026-05-21T00:00:00Z",
+      "victim_count_known": 1,
+      "evidence_tx_hashes": [
+        "0x6c0e7c48c7ae"
+      ],
+      "notes": "Companion sweeper to 0xf111122404…; observed together. Similar vanity prefix suggests same operator."
+    }
+  ]
+}

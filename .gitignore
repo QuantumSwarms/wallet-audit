@@ -1,0 +1,20 @@
+# Audit attestations are local artifacts — useful but bulky
+wallet_audit_attestations/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store

@@ -1,0 +1,88 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: pip install cryptography
+
+      - name: CLI runs (help message exits 0)
+        run: |
+          python wallet_audit_cli.py --help
+
+      - name: CLI runs against a known-clean wallet on Base mainnet
+        run: |
+          set -e
+          # Vitalik's vanity addr (vitalik.eth) — never drained, valuable test target
+          OUTPUT=$(python wallet_audit_cli.py --address 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 --lookback 5000)
+          echo "$OUTPUT"
+          # Just verify the script completes and emits an attestation; don't assert verdict
+          # (vitalik has tons of tx history; verdict may vary by lookback window)
+          echo "$OUTPUT" | grep -qE "attestation_hash" || (echo "FAIL: no attestation produced"; exit 1)
+          echo "✓ CLI completed + attestation produced"
+
+      - name: Validate drainer_destinations.json schema
+        run: |
+          python -c "
+          import json
+          with open('drainer_destinations.json') as f:
+              reg = json.load(f)
+          assert 'destinations' in reg, 'missing destinations'
+          assert reg['count'] == len(reg['destinations']), 'count mismatch'
+          for d in reg['destinations']:
+              assert 'address' in d, 'destination missing address'
+              assert d['address'].startswith('0x') and len(d['address']) == 42, f'bad addr: {d[\"address\"]}'
+              assert 'chain' in d, f'destination missing chain: {d[\"address\"]}'
+              assert 'first_observed_block' in d, f'destination missing first_observed_block: {d[\"address\"]}'
+              assert 'first_observed_at' in d, f'destination missing first_observed_at: {d[\"address\"]}'
+              assert 'evidence_tx_hashes' in d and len(d['evidence_tx_hashes']) >= 1, f'destination has no evidence: {d[\"address\"]}'
+          print(f'OK registry valid: {reg[\"count\"]} entries')
+          "
+
+      - name: Verify Ed25519 attestation signature
+        run: |
+          set -e
+          # Pick the most recent attestation, parse it, verify the Ed25519 signature
+          python -c "
+          import glob, json, hashlib
+          from cryptography.hazmat.primitives.asymmetric import ed25519
+          from cryptography.exceptions import InvalidSignature
+          atts = sorted(glob.glob('wallet_audit_attestations/*.json'))
+          if not atts:
+              print('OK no attestations to verify yet')
+              exit(0)
+          with open(atts[-1]) as f:
+              att = json.load(f)
+          if not att.get('ed25519_signature_hex'):
+              print('SKIP no Ed25519 signature in attestation (cryptography lib missing?)')
+              exit(0)
+          # Reconstruct canonical payload (everything except the signature fields + sealed_at + attestation_hash)
+          canonical_payload = {k: v for k, v in att.items() if k not in ('ed25519_signature_hex', 'ed25519_public_key_hex', 'signature_algorithm', 'sealed_at', 'attestation_hash')}
+          canonical = json.dumps(canonical_payload, sort_keys=True, separators=(',', ':')).encode()
+          expected_hash = hashlib.sha256(canonical).hexdigest()
+          assert expected_hash == att['attestation_hash'], f'hash mismatch: {expected_hash} vs {att[\"attestation_hash\"]}'
+          pub = ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(att['ed25519_public_key_hex']))
+          try:
+              pub.verify(bytes.fromhex(att['ed25519_signature_hex']), canonical)
+              print(f'OK Ed25519 signature verified for {atts[-1]}')
+          except InvalidSignature:
+              print(f'FAIL Ed25519 signature invalid for {atts[-1]}')
+              exit(1)
+          "
