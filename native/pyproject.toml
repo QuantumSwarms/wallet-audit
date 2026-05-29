@@ -1,0 +1,9 @@
+[build-system]
+requires = ["setuptools>=61", "pybind11>=2.12"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epoch_native_cpp"
+version = "0.1.0"
+description = "EpochCore native muscle — deterministic seal hashes (C++ subordinate to the Python apex)."
+requires-python = ">=3.9"
