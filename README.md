@@ -100,4 +100,4 @@ Different licenses by design — see [LICENSE-REGISTRY](LICENSE-REGISTRY) for th
 
 ---
 
-Built by [EpochCore Technologies](https://epochcoreqcs.com). RAS provenance chain patent pending.
+Built by [EpochCore Technologies](https://epochcoreqcs.com).
